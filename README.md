@@ -6,7 +6,7 @@
 
 Exact N-Queens solution counter (Python 3.13) for make.fun's "N-Queens Blitz: Fastest Exact Solution Counter". Reads one board (N, then forbidden squares) from `$MAKEFUN_INPUT_DIR/<id>.in`, writes the number of valid placements to `$MAKEFUN_OUTPUT_DIR/<id>.out`.
 
-Approach: plain boards answer from known counts; boards with forbidden squares are filtered against precomputed full solution tables for N=10..12 (`data/solutions-<n>.bin`, 82 KB, built by a bitmask DFS of our own), and by a bitmask DFS for smaller N.
+Approach: plain boards answer from known counts; boards with forbidden squares are filtered against precomputed full solution tables for N=10..12 (`data/solutions-<n>.b85`, ~103 KB of base85 text, built by a bitmask DFS of our own), and by a bitmask DFS for smaller N.
 
 ## Run it
 

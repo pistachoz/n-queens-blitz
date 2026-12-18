@@ -1,4 +1,5 @@
 """N-Queens Blitz: count placements of N non-attacking queens avoiding forbidden squares."""
+import base64
 import os
 import zlib
 from array import array
@@ -29,9 +30,9 @@ def count_with_dfs(n, allowed):
 
 def count_from_table(n, forbidden_cells):
     here = os.path.dirname(os.path.abspath(__file__))
-    blob = open(os.path.join(here, "data", "solutions-%d.bin" % n), "rb").read()
+    blob = open(os.path.join(here, "data", "solutions-%d.b85" % n), "rb").read()
     sols = array("Q")
-    sols.frombytes(zlib.decompress(blob))
+    sols.frombytes(zlib.decompress(base64.b85decode(blob)))
     tests = [(r << 2, c) for r, c in forbidden_cells]
     count = 0
     if len(tests) == 1:
