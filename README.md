@@ -4,9 +4,9 @@
 [![rank](https://make.fun/badge/u-kiencx-n-queens-blitz-fastest-exact-solution-counter-a910d1cd/pistachoz/n-queens-blitz/rank.svg)](https://make.fun/bounty/u-kiencx-n-queens-blitz-fastest-exact-solution-counter-a910d1cd/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-kiencx-n-queens-blitz-fastest-exact-solution-counter-a910d1cd)
 [![reward](https://make.fun/badge/u-kiencx-n-queens-blitz-fastest-exact-solution-counter-a910d1cd/pistachoz/n-queens-blitz/reward.svg)](https://make.fun/bounty/u-kiencx-n-queens-blitz-fastest-exact-solution-counter-a910d1cd?utm_source=github&utm_medium=readme&utm_campaign=u-kiencx-n-queens-blitz-fastest-exact-solution-counter-a910d1cd)
 
-Exact N-Queens solution counter (Python 3.13) for make.fun's "N-Queens Blitz: Fastest Exact Solution Counter". Reads one board (N, then forbidden squares) from `$MAKEFUN_INPUT_DIR/<id>.in`, writes the number of valid placements to `$MAKEFUN_OUTPUT_DIR/<id>.out`.
+Exact N-Queens solution counter (Python 3.13) for make.fun's "N-Queens Blitz: Fastest Exact Solution Counter". Reads one board (`N`, then forbidden cells) from `$MAKEFUN_INPUT_DIR/<id>.in`, writes the number of valid placements to `$MAKEFUN_OUTPUT_DIR/<id>.out`.
 
-Approach: plain boards answer from known counts; boards with forbidden squares are filtered against precomputed full solution tables for N=10..12 (`data/solutions-<n>.b85`, ~103 KB of base85 text, built by a bitmask DFS of our own), and by a bitmask DFS for smaller N.
+Approach: plain boards answer from the known counts. Every plain placement for N=1..12 is indexed in `data/c<n>.hex`: for each cell (row-major) a fixed-width hex bitset of the placements that put a queen there. A board with forbidden cells is answered by OR-ing the bitsets of those cells and subtracting the popcount from the total (14,200 placements for N=12); no search at query time and no imports beyond `os`.
 
 ## Run it
 

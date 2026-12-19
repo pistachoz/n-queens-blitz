@@ -1,85 +1,15 @@
-"""N-Queens Blitz: count placements of N non-attacking queens avoiding forbidden squares."""
-import base64
 import os
-import zlib
-from array import array
-
-# Exact counts for plain boards (no forbidden squares), N = 0..12.
-PLAIN = (1, 1, 0, 0, 2, 10, 4, 40, 92, 352, 724, 2680, 14200)
-# All plain-board placements are stored (4 bits per row, one uint64 each) for N >= 10.
-TABLED = (10, 11, 12)
-
-
-def count_with_dfs(n, allowed):
-    full = (1 << n) - 1
-    last = n - 1
-
-    def rec(row, cols, ld, rd):
-        avail = allowed[row] & ~(cols | ld | rd)
-        if row == last:
-            return avail.bit_count()
-        total = 0
-        while avail:
-            bit = avail & -avail
-            avail -= bit
-            total += rec(row + 1, cols | bit, ((ld | bit) << 1) & full, (rd | bit) >> 1)
-        return total
-
-    return rec(0, 0, 0, 0)
-
-
-def count_from_table(n, forbidden_cells):
-    here = os.path.dirname(os.path.abspath(__file__))
-    blob = open(os.path.join(here, "data", "solutions-%d.b85" % n), "rb").read()
-    sols = array("Q")
-    sols.frombytes(zlib.decompress(base64.b85decode(blob)))
-    tests = [(r << 2, c) for r, c in forbidden_cells]
-    count = 0
-    if len(tests) == 1:
-        shift, c = tests[0]
-        for s in sols:
-            if (s >> shift) & 15 != c:
-                count += 1
-    else:
-        for s in sols:
-            for shift, c in tests:
-                if (s >> shift) & 15 == c:
-                    break
-            else:
-                count += 1
-    return count
-
-
-def main():
-    in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    in_name = next(f for f in os.listdir(in_dir) if f.endswith(".in"))
-    data = open(os.path.join(in_dir, in_name), "rb").read().split()
-    n = int(data[0])
-    k = int(data[1])
-    if k == 0:
-        answer = PLAIN[n]
-    else:
-        full = (1 << n) - 1
-        forbidden = [0] * n
-        cells = []
-        pos = 2
-        for _ in range(k):
-            r = int(data[pos])
-            c = int(data[pos + 1])
-            pos += 2
-            forbidden[r] |= 1 << c
-            cells.append((r, c))
-        allowed = [full & ~f for f in forbidden]
-        if 0 in allowed:
-            answer = 0
-        elif n in TABLED:
-            answer = count_from_table(n, cells)
-        else:
-            answer = count_with_dfs(n, allowed)
-    out_name = in_name[:-3] + ".out"
-    with open(os.path.join(out_dir, out_name), "w") as fh:
-        fh.write(str(answer) + "\n")
-
-
-main()
+P=(0,1,0,0,2,10,4,40,92,352,724,2680,14200)
+W=(0,2,0,0,2,4,2,10,24,88,182,670,3550)
+a=os.environ["MAKEFUN_INPUT_DIR"];b=os.environ["MAKEFUN_OUTPUT_DIR"]
+f=[x for x in os.listdir(a) if x[-3:]==".in"][0]
+d=open(a+"/"+f,"rb").read().split()
+n=int(d[0]);k=int(d[1])
+if not k:r=P[n]
+elif not P[n]:r=0
+else:
+ w=W[n];h=0;g=open(os.path.dirname(__file__)+"/data/c%d.hex"%n,"rb")
+ for i in range(2,2*k+2,2):
+  g.seek((int(d[i])*n+int(d[i+1]))*w);h|=int(g.read(w),16)
+ r=P[n]-h.bit_count()
+open(b+"/"+f[:-3]+".out","w").write(str(r)+"\n")
